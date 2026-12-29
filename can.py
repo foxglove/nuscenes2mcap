@@ -15,7 +15,7 @@ def get_utime(data):
 
 def get_basic_can_msg(name, diag_data):
     values = []
-    for (key, value) in diag_data.items():
+    for key, value in diag_data.items():
         if key != "utime":
             values.append(KeyValue(key=key, value=str(round(value, 4))))
 
