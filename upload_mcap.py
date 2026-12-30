@@ -67,7 +67,7 @@ def main():
     for filepath in filepaths:
         filename = filepath.name
         file_size_mb = filepath.stat().st_size / (1024 * 1024)
-        
+
         with open(filepath, "rb") as f:
             reader = make_reader(f)
             scene_info = next(metadata for metadata in reader.iter_metadata() if metadata.name == "scene-info")
@@ -83,7 +83,7 @@ def main():
             if not args.overwrite:
                 print(f"Skipping upload: {filename} already exists on Foxglove. Use --overwrite to overwrite.")
                 continue
-            
+
             print(f"removing {len(previous_uploads)} previously-uploaded instance(s) of {filename} before starting new upload...")
             for upload in previous_uploads:
                 client.delete_recording(

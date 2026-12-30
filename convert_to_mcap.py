@@ -2,7 +2,6 @@ import argparse
 import json
 import math
 import os
-from io import BytesIO
 from pathlib import Path
 from typing import Dict, Tuple
 
@@ -145,12 +144,12 @@ DIAGNOSTIC_ARRAY_JSON_SCHEMA = {
                     "type": "object",
                     "properties": {
                         "sec": {"type": "integer"},
-                        "nsec": {"type": "integer"}
+                        "nsec": {"type": "integer"},
                     },
-                    "required": ["sec", "nsec"]
-                }
+                    "required": ["sec", "nsec"],
+                },
             },
-            "required": ["stamp"]
+            "required": ["stamp"],
         },
         "status": {
             "type": "array",
@@ -167,17 +166,17 @@ DIAGNOSTIC_ARRAY_JSON_SCHEMA = {
                             "type": "object",
                             "properties": {
                                 "key": {"type": "string"},
-                                "value": {"type": "string"}
+                                "value": {"type": "string"},
                             },
-                            "required": ["key", "value"]
-                        }
-                    }
+                            "required": ["key", "value"],
+                        },
+                    },
                 },
-                "required": ["level", "name", "message", "hardware_id", "values"]
-            }
-        }
+                "required": ["level", "name", "message", "hardware_id", "values"],
+            },
+        },
     },
-    "required": ["header", "status"]
+    "required": ["header", "status"],
 }
 
 
@@ -341,8 +340,8 @@ def get_radar(data_path, sample_data, frame_id) -> PointCloud:
             PackedElementField(
                 name=name,
                 offset=offset,
-                type=PCD_TO_PACKED_ELEMENT_TYPE_MAP[(ty, size)]
-            )
+                type=PCD_TO_PACKED_ELEMENT_TYPE_MAP[(ty, size)],
+            ),
         )
         offset += size
 
@@ -428,8 +427,8 @@ def get_lidar_image_annotations(nusc, sample_lidar, sample_data, frame_id):
                 thickness=2.0,
                 points=pts_list,
                 outline_colors=outline_colors,
-            )
-        ]
+            ),
+        ],
     )
 
 
@@ -455,7 +454,7 @@ def write_boxes_image_annotations(nusc, anns, sample_data, frame_id, topic_ns, s
             thickness=2.0,
             points=box_pts,
             outline_colors=box_colors,
-            metadata=[KeyValuePair(key="category", value=box.name)]
+            metadata=[KeyValuePair(key="category", value=box.name)],
         )
         points_anns.append(points_ann)
 
@@ -469,13 +468,13 @@ def write_boxes_image_annotations(nusc, anns, sample_data, frame_id, topic_ns, s
                 position=Point2(x=min_x, y=min_y),
                 text=box.name,
                 text_color=Color(r=c[0], g=c[1], b=c[2], a=1.0),
-                background_color=Color(r=1.0, g=1.0, b=1.0, a=0.0)
-            )
+                background_color=Color(r=1.0, g=1.0, b=1.0, a=0.0),
+            ),
         )
 
     msg = ImageAnnotations(
         points=points_anns,
-        texts=texts_anns
+        texts=texts_anns,
     )
 
     foxglove.log(topic_ns + "/annotations", msg, log_time=stamp_ns)
@@ -504,13 +503,13 @@ def write_drivable_area(nusc_map, ego_pose, stamp_ns):
         row_stride=drivable_area.shape[1],
         cell_stride=1,
         fields=[
-            PackedElementField(name="drivable_area", offset=0, type=PackedElementFieldNumericType.Uint8)
+            PackedElementField(name="drivable_area", offset=0, type=PackedElementFieldNumericType.Uint8),
         ],
         pose=Pose(
             position=Vector3(x=pos_x, y=pos_y, z=0.01),
-            orientation=foxglove_Quaternion(x=q.x, y=q.y, z=q.z, w=q.w)
+            orientation=foxglove_Quaternion(x=q.x, y=q.y, z=q.z, w=q.w),
         ),
-        data=drivable_area.astype(np.uint8).tobytes()
+        data=drivable_area.astype(np.uint8).tobytes(),
     )
 
     foxglove.log("/drivable_area", msg, log_time=stamp_ns)
@@ -578,7 +577,7 @@ def get_odom_msg(pose_data):
 
 def get_basic_can_msg(name, diag_data):
     values = []
-    for (key, value) in diag_data.items():
+    for key, value in diag_data.items():
         if key != "utime":
             values.append({"key": key, "value": str(round(value, 4))})
 
@@ -589,8 +588,8 @@ def get_basic_can_msg(name, diag_data):
         "header": {
             "stamp": {
                 "sec": int(sec),
-                "nsec": int(nsec)
-            }
+                "nsec": int(nsec),
+            },
         },
         "status": [
             {
@@ -598,9 +597,9 @@ def get_basic_can_msg(name, diag_data):
                 "name": name,
                 "message": "OK",
                 "hardware_id": "",
-                "values": values
-            }
-        ]
+                "values": values,
+            },
+        ],
     }
 
     stamp_ns = int(diag_data["utime"]) * 1000
@@ -714,14 +713,14 @@ def get_centerline_markers(nusc, scene, nusc_map, stamp_ns):
             pose=Pose(
                 position=Vector3(x=0, y=0, z=0),
                 orientation=foxglove_Quaternion(x=0, y=0, z=0, w=1.0),
-            )
+            ),
         )
         entity = SceneEntity(
             frame_id="map",
             timestamp=timestamp,
             id=f"{i}",
             frame_locked=True,
-            lines=[line]
+            lines=[line],
         )
         entities.append(entity)
 
@@ -753,10 +752,10 @@ def get_car_scene_update(stamp_ns) -> SceneUpdate:
     model = ModelPrimitive(
         pose=Pose(
             position=Vector3(x=1.0, y=0.0, z=0.0),
-            orientation=foxglove_Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)
+            orientation=foxglove_Quaternion(x=0.0, y=0.0, z=0.0, w=1.0),
         ),
         scale=Vector3(x=1.0, y=1.0, z=1.0),
-        url="https://assets.foxglove.dev/NuScenes_car_uncompressed.glb"
+        url="https://assets.foxglove.dev/NuScenes_car_uncompressed.glb",
     )
 
     entity = SceneEntity(
@@ -764,7 +763,7 @@ def get_car_scene_update(stamp_ns) -> SceneUpdate:
         timestamp=timestamp,
         id="car",
         frame_locked=True,
-        models=[model]
+        models=[model],
     )
 
     return SceneUpdate(entities=[entity])
@@ -868,32 +867,35 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
         imu_schema = Schema(
             name="IMU",
             encoding="jsonschema",
-            data=json.dumps(IMU_JSON_SCHEMA).encode("utf-8")
+            data=json.dumps(IMU_JSON_SCHEMA).encode("utf-8"),
         )
         odom_schema = Schema(
             name="Pose",
             encoding="jsonschema",
-            data=json.dumps(ODOM_JSON_SCHEMA).encode("utf-8")
+            data=json.dumps(ODOM_JSON_SCHEMA).encode("utf-8"),
         )
         diagnostic_schema = Schema(
             name="diagnostic_msgs/DiagnosticArray",
             encoding="jsonschema",
-            data=json.dumps(DIAGNOSTIC_ARRAY_JSON_SCHEMA).encode("utf-8")
+            data=json.dumps(DIAGNOSTIC_ARRAY_JSON_SCHEMA).encode("utf-8"),
         )
         imu_channel = Channel("/imu", message_encoding="json", schema=imu_schema)
         odom_channel = Channel("/odom", message_encoding="json", schema=odom_schema)
         diagnostic_channel = Channel("/diagnostics", message_encoding="json", schema=diagnostic_schema)
 
-        stamp_ns = int(
-            nusc.get(
-                "ego_pose",
-                nusc.get("sample_data", cur_sample["data"]["LIDAR_TOP"])["ego_pose_token"],
-            )["timestamp"]
-        ) * 1000
+        stamp_ns = (
+            int(
+                nusc.get(
+                    "ego_pose",
+                    nusc.get("sample_data", cur_sample["data"]["LIDAR_TOP"])["ego_pose_token"],
+                )["timestamp"],
+            )
+            * 1000
+        )
 
         map_msg = get_scene_map(nusc, scene, nusc_map, image, stamp_ns)
         centerlines_msg = get_centerline_markers(nusc, scene, nusc_map, stamp_ns)
-        
+
         # Log baseline map and lane markers
         foxglove.log("/map", map_msg, log_time=stamp_ns)
         foxglove.log("/semantic_map", centerlines_msg, log_time=stamp_ns)
@@ -906,13 +908,13 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
             # write CAN messages to /pose, /odom, and /diagnostics
             can_msg_events = []
             for i in range(len(can_parsers)):
-                (can_msgs, index, msg_func) = can_parsers[i]
+                can_msgs, index, msg_func = can_parsers[i]
                 while index < len(can_msgs) and (int(can_msgs[index]["utime"]) * 1000) < stamp_ns:
                     can_msg_events.append(msg_func(can_msgs[index]))
                     index += 1
                     can_parsers[i][1] = index
             can_msg_events.sort(key=lambda x: x[0])
-            for (msg_stamp_ns, topic, msg) in can_msg_events:
+            for msg_stamp_ns, topic, msg in can_msg_events:
                 if topic == "/imu":
                     imu_channel.log(msg, log_time=msg_stamp_ns)
                 elif topic == "/odom":
@@ -927,7 +929,7 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
             write_drivable_area(nusc_map, ego_pose, stamp_ns)
 
             # iterate sensors
-            for (sensor_id, sample_token) in cur_sample["data"].items():
+            for sensor_id, sample_token in cur_sample["data"].items():
                 pbar.update(1)
                 sample_data = nusc.get("sample_data", sample_token)
                 topic = ("/" + sensor_id).lower()
@@ -966,8 +968,8 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
                 frame_id="base_link",
                 pose=Pose(
                     position=Vector3(x=0.0, y=0.0, z=0.0),
-                    orientation=foxglove_Quaternion(x=0.0, y=0.0, z=0.0, w=1.0)
-                )
+                    orientation=foxglove_Quaternion(x=0.0, y=0.0, z=0.0, w=1.0),
+                ),
             )
             foxglove.log("/pose", pose_in_frame, log_time=stamp_ns)
 
@@ -1006,7 +1008,7 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
                                     x=ann["rotation"][1],
                                     y=ann["rotation"][2],
                                     z=ann["rotation"][3],
-                                )
+                                ),
                             ),
                             size=Vector3(
                                 x=ann["size"][1],
@@ -1018,9 +1020,9 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
                                 g=c[1],
                                 b=c[2],
                                 a=0.5,
-                            )
-                        )
-                    ]
+                            ),
+                        ),
+                    ],
                 )
                 entities.append(entity)
 
@@ -1032,7 +1034,7 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
 
             # collect all sensor frames after this sample but before the next sample
             non_keyframe_sensor_msgs = []
-            for (sensor_id, sample_token) in cur_sample["data"].items():
+            for sensor_id, sample_token in cur_sample["data"].items():
                 topic = ("/" + sensor_id).lower()
 
                 next_sample_token = nusc.get("sample_data", sample_token)["next"]
@@ -1044,7 +1046,7 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
                     pbar.update(1)
                     ego_pose = nusc.get("ego_pose", next_sample_data["ego_pose_token"])
                     ego_tf = get_ego_tf(ego_pose)
-                    
+
                     # Convert FrameTransform timestamp back to nanoseconds
                     tf_stamp_ns = int(ego_pose["timestamp"]) * 1000
                     non_keyframe_sensor_msgs.append((tf_stamp_ns, "/tf", ego_tf))
@@ -1071,14 +1073,14 @@ def write_scene_to_mcap(nusc: NuScenes, nusc_can: NuScenesCanBus, scene, filepat
                                     camera_stamp_nsec,
                                     topic + "/lidar",
                                     msg,
-                                )
+                                ),
                             )
 
                     next_sample_token = next_sample_data["next"]
 
             # sort and publish the non-keyframe sensor msgs
             non_keyframe_sensor_msgs.sort(key=lambda x: x[0])
-            for (timestamp, topic, msg) in non_keyframe_sensor_msgs:
+            for timestamp, topic, msg in non_keyframe_sensor_msgs:
                 foxglove.log(topic, msg, log_time=timestamp)
 
             # move to the next sample

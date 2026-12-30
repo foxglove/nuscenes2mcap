@@ -23,3 +23,6 @@ dev = [
     "flake8",
     "black",
 ]
+
+[tool.black]
+line-length = 160
